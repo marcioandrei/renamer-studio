@@ -1,0 +1,30 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>RenamerStudio</AssemblyName>
+    <RootNamespace>RenamerStudio.App</RootNamespace>
+    <ApplicationIcon>Assets\RenamerStudio.ico</ApplicationIcon>
+    <Product>Renamer-Studio</Product>
+    <Version>2.0.0</Version>
+    <AssemblyVersion>2.0.0.0</AssemblyVersion>
+    <FileVersion>2.0.0.0</FileVersion>
+    <Authors>Prof. Dr Márcio Andrei Guimarães</Authors>
+    <Company>Prof. Dr Márcio Andrei Guimarães</Company>
+    <Copyright>Copyright © 2026 Márcio Andrei Guimarães. Todos os direitos reservados.</Copyright>
+    <Description>Renomeador de Arquivos em Lote — Renamer-Studio</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\RenamerStudio.Core\RenamerStudio.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\RenamerStudio.ico" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,23 @@
+# Build outputs
+bin/
+obj/
+dist/
+out/
+TestResults/
+
+# User-specific and IDE files
+.vs/
+*.user
+*.suo
+*.cache
+.vscode/
+
+# Personal rule sets & runtime data
+Conjuntos de regras/
+*.regras
+*.log
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store
