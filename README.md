@@ -41,6 +41,13 @@ O **Renamer-Studio** é a evolução em **C# / .NET 9 / WPF** do *Renomeador de 
 
 ---
 
+### Documentação e Manual Completo
+
+- 📖 **[Manual de Uso Completo (Markdown)](docs/MANUAL.md)** — com 15 capturas reais do aplicativo, comparativo v1.2 vs. v2.0, guia das duas versões de executável e 15 receitas prontas.
+- 📄 **[Manual de Uso Completo (PDF diagramado)](docs/Manual_RenamerStudio.pdf)** — edição editorial em A4 pronta para leitura ou impressão.
+
+---
+
 ## Estrutura do Projeto
 
 ```text
@@ -54,6 +61,11 @@ renamer-studio/
 ├── scripts/
 │   └── publish.ps1              # Gera executável distribuível (leve ou independente)
 ├── docs/
+│   ├── MANUAL.md                # Manual de uso v2.0 (Markdown)
+│   ├── Manual_RenamerStudio.pdf # Manual de uso v2.0 (PDF editorial)
+│   ├── gerar_pdf.ps1            # Regera o PDF automaticamente a partir do MANUAL.md
+│   ├── imagens/                 # Capturas reais do aplicativo usadas no manual
+│   ├── pdf/                     # Capa e folha de estilos editorial do PDF
 │   └── legado-v1.2/             # Histórico e manual da versão anterior (v1.2)
 ├── LICENSE
 └── README.md
