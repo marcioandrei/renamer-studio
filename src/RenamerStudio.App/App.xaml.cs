@@ -29,7 +29,7 @@ public partial class App : Application
 
         var newTheme = new ResourceDictionary
         {
-            Source = new Uri($"Themes/{normalized}Theme.xaml", UriKind.Relative)
+            Source = new Uri($"pack://application:,,,/RenamerStudio;component/Themes/{normalized}Theme.xaml", UriKind.Absolute)
         };
 
         merged[0] = newTheme;

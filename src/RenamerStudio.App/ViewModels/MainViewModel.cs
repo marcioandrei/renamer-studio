@@ -1109,6 +1109,7 @@ public sealed class MainViewModel : ViewModelBase
         CancelEditRule();
         Rules.Clear();
         SelectedRule = null;
+        RulerSelectionInfo = "Dica: clique ou arraste caracteres na régua para preencher posições automaticamente.";
         RefreshRuleCommands();
         RecalculatePreview();
     }

@@ -44,7 +44,8 @@ public sealed partial class HistoryWindow : Window
         BatchesList.ItemsSource = rows;
         FooterHint.Text = rows.Count == 0
             ? "Nenhum lote registrado no histórico."
-            : $"{rows.Count} {(rows.Count == 1 ? "lote registrado" : "lotes registrados")} em {_historyService.HistoryDirectory}";
+            : $"{rows.Count} {(rows.Count == 1 ? "lote registrado" : "lotes registrados")} no histórico local";
+        FooterHint.ToolTip = _historyService.HistoryDirectory;
 
         if (rows.Count > 0)
             BatchesList.SelectedIndex = 0;
