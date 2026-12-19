@@ -56,7 +56,7 @@ O projeto possui uma trajetória clara em **duas gerações principais** — e, 
 
 ### Evolução da v1.2 para o Renamer-Studio v2.0
 
-A primeira geração (*Renomeador de Arquivos em Lote v1.2*) foi construída em C# 5 com Windows Forms sobre o .NET Framework 4, priorizando simplicidade e um executável compacto (~23 KB). A segunda geração (**Renamer-Studio v2.0**) foi reescrita do zero em **C# 13 / .NET 9 / WPF**, com arquitetura modular, 53 testes automatizados e um conjunto amplo de novos recursos:
+A primeira geração (*Renomeador de Arquivos em Lote v1.2*) foi construída em C# 5 com Windows Forms sobre o .NET Framework 4, priorizando simplicidade e um executável compacto (~23 KB). A segunda geração (**Renamer-Studio v2.0**) foi reescrita do zero em **C# 13 / .NET 9 / WPF**, com arquitetura modular, 55 testes automatizados e um conjunto amplo de novos recursos:
 
 | Aspecto | v1.2 (RenomeadorLote) | v2.0 (Renamer-Studio) |
 |---|---|---|
@@ -66,8 +66,8 @@ A primeira geração (*Renomeador de Arquivos em Lote v1.2*) foi construída em 
 | **Edição de regras** | Remover e recriar | **Duplo clique para editar** + **checkbox liga/desliga** por regra |
 | **Régua de posições** | Somente nome original, apenas visualização | **Original / Após regras / Até regra selecionada** + **clique e arraste** |
 | **Prévia na tabela** | Texto inteiro em verde | **Diff colorido** destacando exatamente o que mudou |
-| **Entrada de arquivos** | Uma pasta por vez | **Drag & Drop**, pastas recentes, **Subpastas** e **renomear pastas** |
-| **Ordem para numeração** | Colunas Nome e Modificado em | Nome, Modificado, EXIF, Tamanho, Subpasta e **ordem manual (`▲`/`▼`)** |
+| **Entrada de arquivos** | Uma pasta por vez | **Drag & Drop** (1 ou várias pastas/arquivos), pastas recentes, **Subpastas**, **Pastas** e **Limpar lista** |
+| **Ordem para numeração** | Colunas Nome e Modificado em | **Ordem numérica natural** (`cap1`, `cap2`, …, `cap10`), Modificado, EXIF, Tamanho, Subpasta e **ordem manual (`▲`/`▼`)** |
 | **Desfazer (Undo)** | Apenas o último lote, enquanto aberto | **Histórico persistente** entre sessões + janela *Histórico...* |
 | **Relatórios e validação** | Conflitos e caracteres proibidos | + **Exportar CSV**, **nomes reservados** (`CON`, `NUL`…) e **limite de 260 chars** |
 | **Conjuntos `.regras`** | XML | JSON moderno com **importação automática dos XML da v1.2** |
@@ -110,7 +110,7 @@ A janela principal reúne controles de pasta no topo, o estúdio de regras à es
 | 5 | **Organizar e Presets** | Botões **▲ Subir**, **▼ Descer**, **Remover**, **Limpar**, **Salvar regras...** e **Carregar regras...**. |
 | 6 | **Proteção da Extensão** | Quando marcada (padrão), protege `.pdf`, `.jpg`, `.mp4` etc. contra alterações acidentais. |
 | 7 | **Tabela e Prévia (Diff)** | Exibe nome original, novo nome com destaque colorido das mudanças, data de modificação, data EXIF e tamanho. |
-| 8 | **Seleção e Ordem Manual** | **Marcar / Desmarcar todos** e botões **▲ / ▼** para ajustar manualmente a sequência dos itens antes de numerar. |
+| 8 | **Seleção, Ordem e Limpeza** | **Marcar / Desmarcar todos**, botões **▲ / ▼** para reordenação manual e **Limpar lista** (esvazia a tabela sem apagar arquivos do disco). |
 | 9 | **Régua Interativa** | Numera cada caractere (do início e do fim), alterna entre nome original e transformado, e aceita clique/arraste. |
 | 10 | **Desfazer e Renomear** | Reverte o último lote (mesmo após reiniciar) ou executa a renomeação após confirmação. |
 
@@ -122,8 +122,10 @@ Clique em **Modo Escuro** (ou **Modo Claro**) no canto superior direito para alt
 
 ## Primeiros passos e conceitos fundamentais
 
-1. Clique em **Escolher pasta...** ou **arraste uma pasta (ou arquivos avulsos)** diretamente para qualquer área da janela.
-2. Se desejar, informe um **Filtro** (como `*.pdf`, `*.jpg;*.png` ou `Aula*`) e pressione **Enter** ou clique em **Recarregar**. Use `*` para listar tudo.
+1. Clique em **Escolher pasta...** ou **arraste uma pasta, várias pastas ou arquivos avulsos** diretamente para qualquer área da janela:
+   - ao arrastar **várias pastas** com a opção **Pastas** desmarcada (padrão), o programa carrega automaticamente os **arquivos de dentro** de cada pasta arrastada e exibe a coluna **Subpasta**;
+   - se a opção **Pastas** estiver marcada, arrastar várias pastas lista **as próprias pastas** para renomear seus nomes.
+2. Se desejar, informe um **Filtro** (como `*.pdf`, `*.jpg;*.png` ou `Aula*`) e pressione **Enter** ou clique em **Recarregar**. Use `*` para listar tudo. Para começar de novo em outra pasta mantendo suas regras, clique em **Limpar lista**.
 3. Escolha uma aba de regra, configure os campos e clique em **Adicionar regra**. Repita para combinar quantas regras precisar.
 4. Confira a coluna **Novo nome (prévia)**:
    - **verde com destaque:** o item será renomeado, destacando exatamente os trechos inseridos ou alterados;
@@ -209,7 +211,7 @@ Insere números sequenciais seguindo **exatamente a ordem exibida na tabela**. A
 
 - **Começar / Passo / Dígitos:** controla o valor inicial, o incremento e o preenchimento com zeros à esquerda (`3` dígitos transforma `7` em `007`).
 - **Antes / Depois:** textos que acompanham o número (ex.: `Aula_` antes e ` - ` depois), com **exemplo ao vivo**.
-- **Controle da ordem:** clique no cabeçalho de **Nome original**, **Modificado em**, **EXIF** ou **Tamanho** para ordenar — ou use os botões **▲ / ▼** acima da tabela para ajustar manualmente a posição de qualquer item.
+- **Controle da ordem:** os arquivos já são carregados em **ordem numérica natural** (estilo Windows Explorer: `cap1`, `cap2`, …, `cap9`, `cap10`, `cap20`). Clique no cabeçalho de **Nome original**, **Modificado em**, **EXIF** ou **Tamanho** para ordenar — ou use os botões **▲ / ▼** acima da tabela para ajustar manualmente a posição de qualquer item.
 
 ![Aba Numeração numerando videoaulas em ordem cronológica de gravação](imagens/07_numeracao.png)
 
@@ -360,8 +362,9 @@ O botão **Exportar CSV** gera uma planilha com as colunas `Incluir`, `Tipo`, `S
 | Tirar acentos e sufixos `" - Cópia"` / `"(1)"` | **Limpeza:** marcar *Remover acentos*, *Limpar sufixos de cópia* e *Espaços repetidos* |
 | Prefixar fotos pela data real em que foram tiradas | **Datas / EXIF:** origem *EXIF (foto)*, formato `yyyy-MM-dd`, depois `_`, início |
 | Padronizar `.JPEG` e `.JPG` para `.jpg` | **Extensão:** regra 1 trocar `.jpeg` → `.jpg`; regra 2 *minúsculas* |
+| Padronizar arquivos de várias pastas selecionadas | Deixe **Pastas** desmarcado e **arraste as pastas** desejadas direto para a janela |
 | Padronizar arquivos em várias subpastas | Marque **Subpastas**, adicione as regras, confira a coluna *Subpasta* e renomeie |
-| Renomear nomes das próprias pastas | Marque **Pastas** (com ou sem *Subpastas*) e aplique as regras desejadas |
+| Renomear nomes das próprias pastas | Marque **Pastas** e abra a pasta pai ou **arraste as pastas** diretamente para a janela |
 | Gerar registro "Antes → Depois" para o Excel | Clique em **Exportar CSV** antes de clicar em **Renomear** |
 | Desfazer uma renomeação feita ontem | Clique em **Histórico...**, selecione o lote e clique em **Desfazer lote selecionado** |
 
@@ -381,6 +384,9 @@ Algum arquivo estava aberto em outro aplicativo (Word, Adobe Reader, reprodutor 
 
 **Posso desfazer uma renomeação depois de fechar o programa?**  
 Sim. Diferentemente da v1.2, o Renamer-Studio v2.0 salva um histórico persistente em disco. Basta abrir o programa novamente e usar **Desfazer último** ou **Histórico...**.
+
+**Se eu arrastar várias pastas para a janela, os arquivos de dentro delas são renomeados?**  
+Sim! Com a opção **Pastas** desmarcada (padrão), o Renamer-Studio varre automaticamente os arquivos internos de cada pasta arrastada (respeitando o *Filtro* e *Subpastas*) e exibe a coluna **Subpasta** indicando a pasta de origem. Se quiser renomear os nomes das próprias pastas, basta marcar **Pastas**.
 
 **Por que um arquivo não aparece na lista?**  
 Verifique o campo **Filtro** (use `*` para mostrar todos os tipos) e lembre-se de que arquivos ocultos ou de sistema do Windows não são listados por segurança.

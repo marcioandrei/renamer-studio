@@ -31,7 +31,7 @@ O **Renamer-Studio v2.0.0** marca a nova geração do *Renomeador de Arquivos em
 - **Régua de posições interativa:** alterna entre *Nome original*, *Após todas as regras* e *Até a regra selecionada*, permitindo **clicar e arrastar** sobre os caracteres para preencher as posições automaticamente.
 - **Edição por duplo clique** e **checkbox liga/desliga** individual em cada regra da lista.
 - **Prévia com *diff* colorido** destacando exatamente os trechos adicionados ou alterados.
-- **Arrastar e soltar (Drag & Drop)** de pastas ou arquivos individuais, histórico de **pastas recentes**, botão **Limpar lista** e botão para abrir a pasta no Explorer.
+- **Arrastar e soltar (Drag & Drop)** de uma ou **várias pastas** (com *Pastas* desmarcado, carrega automaticamente os arquivos internos de cada pasta arrastada e exibe a coluna *Subpasta*; com *Pastas* marcado, lista as próprias pastas), arquivos individuais, histórico de **pastas recentes**, botão **Limpar lista** e botão para abrir a pasta no Explorer.
 - **Subpastas e Pastas:** suporte opcional para renomeação recursiva em subpastas e renomeação dos nomes das próprias pastas.
 - **Compatibilidade retroativa:** importa automaticamente conjuntos `.regras` em **XML gerados na v1.2**, além do novo formato JSON.
 
@@ -51,7 +51,7 @@ Ambas as versões do executável possuem **exatamente as mesmas funcionalidades*
 |---|---|---|
 | **`RenamerStudio-v2.0.0-win-x64-standalone.exe`** *(Recomendado)* | ~60,0 MB | **Versão Independente (Self-Contained):** arquivo único autocontido. Roda em qualquer Windows 10/11 (64-bit) **sem precisar instalar nada** — ideal para pendrive ou compartilhamento. |
 | **`RenamerStudio-v2.0.0-win-x64-lightweight.exe`** | ~396 KB | **Versão Leve:** arquivo único ultracompacto e de abertura imediata. Requer o **.NET 9 Desktop Runtime** instalado no Windows. |
-| **`Manual_RenamerStudio_v2.0.0.pdf`** | 2,62 MB | **Manual de Uso Completo (21 páginas):** guia editorial ilustrado com 16 capturas reais, comparativo v1.2 vs. v2.0 e 15 receitas prontas. |
+| **`Manual_RenamerStudio_v2.0.0.pdf`** | 2,65 MB | **Manual de Uso Completo (21 páginas):** guia editorial ilustrado com 16 capturas reais, comparativo v1.2 vs. v2.0 e 15 receitas prontas. |
 
 ---
 
@@ -66,16 +66,16 @@ Ambas as versões do executável possuem **exatamente as mesmas funcionalidades*
 ## Verificação de Integridade (SHA-256)
 
 ```text
-0650E1190E7636B380E677A76847439253E6ADEB7FB78EDA8F4088A8904DB10E  RenamerStudio-v2.0.0-win-x64-standalone.exe
-E541F1F77F1A0CBE9A4C24AC6FACB0949D01AB69716117015DFE0235AC8A3D98  RenamerStudio-v2.0.0-win-x64-lightweight.exe
-F69C5E07EDCCA437B350DCEC7E3D96473ED65F77579C347F72D069E7F771B548  Manual_RenamerStudio_v2.0.0.pdf
+9CD2755C3C0F2F268B70548FD6442001E5690A4BD9037C276146C1160C707A77  RenamerStudio-v2.0.0-win-x64-standalone.exe
+99D51A13E695E20107A4ADCA7523990B6B491C26ABAA1200FEE7275936D0006D  RenamerStudio-v2.0.0-win-x64-lightweight.exe
+09EFC0CBA17411243DB1995A973881CC1B67A3D81DEA4D1D729C154828B732E3  Manual_RenamerStudio_v2.0.0.pdf
 ```
 
 ---
 
 ## Qualidade e Testes
 
-- **54 testes automatizados (xUnit)** aprovados (0 falhas, 0 avisos) cobrindo todas as 9 regras, ordenação numérica natural, contagem a partir do fim, validação de conflitos/nomes reservados, leitura EXIF, presets JSON/XML v1.2, rollback real em disco, histórico persistente e exportação CSV.
+- **55 testes automatizados (xUnit)** aprovados (0 falhas, 0 avisos) cobrindo todas as 9 regras, ordenação numérica natural, arraste de múltiplas pastas, contagem a partir do fim, validação de conflitos/nomes reservados, leitura EXIF, presets JSON/XML v1.2, rollback real em disco, histórico persistente e exportação CSV.
 
 ---
 

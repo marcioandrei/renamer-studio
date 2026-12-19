@@ -26,8 +26,8 @@ O **Renamer-Studio** é a evolução em **C# / .NET 9 / WPF** do *Renomeador de 
 - **Produtividade e Ergonomia:**
   - **Régua de posições interativa:** alterna entre *Nome original*, *Após todas as regras* e *Até a regra selecionada*; permite **clicar e arrastar** sobre os caracteres para preencher as posições automaticamente.
   - **Edição por duplo clique** e **checkbox liga/desliga** em cada regra da lista.
-  - **Arrastar e soltar (Drag & Drop)** de pastas ou arquivos individuais, histórico de **pastas recentes** e botão para abrir no Explorer.
-  - **Ordenação por coluna** e **reordenação manual (▲/▼)** para definir exatamente a sequência de numeração.
+  - **Arrastar e soltar (Drag & Drop)** de uma ou **várias pastas** (carrega automaticamente os arquivos internos quando *Pastas* está desmarcado, ou as próprias pastas quando marcado), arquivos individuais, histórico de **pastas recentes**, botão **Limpar lista** e botão para abrir no Explorer.
+  - **Ordenação numérica natural** (`cap1`, `cap2`, …, `cap10`), ordenação por coluna e **reordenação manual (▲/▼)** para definir exatamente a sequência de numeração.
   - **Modo Subpastas** e opção de **renomear pastas** além de arquivos.
   - **Tema Claro e Tema Escuro** (estilo Windows 11, alternável com um clique) e suporte nativo a High-DPI.
   - **Conjuntos de regras (`.regras`)** em JSON, com **importação compatível de arquivos XML da v1.2**.
@@ -57,7 +57,7 @@ renamer-studio/
 │   ├── RenamerStudio.Core/      # Motor de regras, validações, EXIF, 2-fases, presets, histórico e CSV
 │   └── RenamerStudio.App/       # Interface desktop WPF (.NET 9), temas Claro/Escuro e régua interativa
 ├── tests/
-│   └── RenamerStudio.Tests/     # Suíte automatizada xUnit (53 testes)
+│   └── RenamerStudio.Tests/     # Suíte automatizada xUnit (55 testes)
 ├── scripts/
 │   └── publish.ps1              # Gera executável distribuível (leve ou independente)
 ├── docs/
