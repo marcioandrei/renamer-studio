@@ -27,6 +27,7 @@ public sealed class MainViewModel : ViewModelBase
 
     private List<FileEntry> _entries = new();
     private Dictionary<string, HashSet<string>> _allExistingByDir = new(StringComparer.OrdinalIgnoreCase);
+    private string[]? _explicitDroppedPaths;
     private bool _isBatchUpdating;
     private string? _lastSortColumn;
     private bool _sortAscending = true;
@@ -50,7 +51,7 @@ public sealed class MainViewModel : ViewModelBase
 
         // Comandos
         ChooseFolderCommand = new RelayCommand(ChooseFolder);
-        ReloadFolderCommand = new RelayCommand(ReloadCurrentFolder, () => !string.IsNullOrWhiteSpace(FolderPath));
+        ReloadFolderCommand = new RelayCommand(ReloadCurrentFolder, () => _explicitDroppedPaths is not null || !string.IsNullOrWhiteSpace(FolderPath));
         OpenInExplorerCommand = new RelayCommand(OpenCurrentFolderInExplorer, () => !string.IsNullOrWhiteSpace(FolderPath) && Directory.Exists(FolderPath));
         ToggleThemeCommand = new RelayCommand(ToggleTheme);
 
@@ -67,7 +68,7 @@ public sealed class MainViewModel : ViewModelBase
         UnselectAllCommand = new RelayCommand(() => SetAllIncluded(false), () => Rows.Count > 0);
         MoveFileUpCommand = new RelayCommand(MoveFileUp, () => SelectedRow is not null && Rows.IndexOf(SelectedRow) > 0);
         MoveFileDownCommand = new RelayCommand(MoveFileDown, () => SelectedRow is not null && Rows.IndexOf(SelectedRow) >= 0 && Rows.IndexOf(SelectedRow) < Rows.Count - 1);
-        ClearFilesCommand = new RelayCommand(ClearFiles, () => Rows.Count > 0 || !string.IsNullOrWhiteSpace(FolderPath));
+        ClearFilesCommand = new RelayCommand(ClearFiles, () => Rows.Count > 0 || _explicitDroppedPaths is not null || !string.IsNullOrWhiteSpace(FolderPath));
 
         ExportCsvCommand = new RelayCommand(ExportCsv, () => Rows.Count > 0);
         RenameCommand = new RelayCommand(ExecuteRename, () => CanRename);
@@ -156,7 +157,8 @@ public sealed class MainViewModel : ViewModelBase
             {
                 _settings.IncludeSubfolders = value;
                 _settingsService.Save(_settings);
-                if (!string.IsNullOrWhiteSpace(FolderPath))
+                OnPropertyChanged(nameof(ShowSubfolderColumn));
+                if (_explicitDroppedPaths is not null || !string.IsNullOrWhiteSpace(FolderPath))
                     ReloadCurrentFolder();
             }
         }
@@ -172,11 +174,14 @@ public sealed class MainViewModel : ViewModelBase
             {
                 _settings.IncludeDirectories = value;
                 _settingsService.Save(_settings);
-                if (!string.IsNullOrWhiteSpace(FolderPath))
+                if (_explicitDroppedPaths is not null || !string.IsNullOrWhiteSpace(FolderPath))
                     ReloadCurrentFolder();
             }
         }
     }
+
+    public bool ShowSubfolderColumn =>
+        IncludeSubfolders || Rows.Any(r => !string.IsNullOrEmpty(r.RelativeSubfolder));
 
     private bool _protectExtension = true;
     public bool ProtectExtension
@@ -585,6 +590,7 @@ public sealed class MainViewModel : ViewModelBase
         if (string.IsNullOrWhiteSpace(path) || !Directory.Exists(path))
             return;
 
+        _explicitDroppedPaths = null;
         FolderPath = Path.GetFullPath(path);
         SettingsService.RegisterRecentFolder(_settings, FolderPath);
         _settings.LastFilter = FilterText;
@@ -609,31 +615,49 @@ public sealed class MainViewModel : ViewModelBase
             return;
         }
 
-        // Caso contrário, carrega explicitamente os arquivos/pastas soltos
-        var scan = FolderScannerService.ScanExplicitPaths(droppedPaths);
-        _entries = scan.Entries;
-        _allExistingByDir = scan.AllExistingNamesByDirectory;
+        // Várias pastas ou seleção mista: guarda o conjunto solto para recarregar corretamente
+        _explicitDroppedPaths = droppedPaths;
 
-        string? commonDir = _entries.FirstOrDefault()?.DirectoryPath;
-        if (!string.IsNullOrEmpty(commonDir))
-            FolderPath = commonDir;
+        int dirCount = droppedPaths.Count(Directory.Exists);
+        int fileCount = droppedPaths.Count(File.Exists);
 
-        RebuildRowsFromEntries();
+        string? commonParent = droppedPaths
+            .Select(p => Path.GetDirectoryName(Path.GetFullPath(p)))
+            .Where(d => !string.IsNullOrEmpty(d))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Count() == 1
+                ? Path.GetDirectoryName(Path.GetFullPath(droppedPaths[0]))
+                : null;
+
+        FolderPath = commonParent ?? $"{dirCount + fileCount} itens arrastados";
+        ReloadCurrentFolder();
     }
 
     public void ReloadCurrentFolder()
     {
-        if (string.IsNullOrWhiteSpace(FolderPath) || !Directory.Exists(FolderPath))
-            return;
-
         _settings.LastFilter = FilterText;
         _settingsService.Save(_settings);
 
-        var scan = FolderScannerService.ScanFolder(
-            FolderPath,
-            FilterText,
-            IncludeSubfolders,
-            IncludeDirectories);
+        FolderScanResult scan;
+        if (_explicitDroppedPaths is not null)
+        {
+            scan = FolderScannerService.ScanExplicitPaths(
+                _explicitDroppedPaths,
+                FilterText,
+                IncludeSubfolders,
+                IncludeDirectories);
+        }
+        else
+        {
+            if (string.IsNullOrWhiteSpace(FolderPath) || !Directory.Exists(FolderPath))
+                return;
+
+            scan = FolderScannerService.ScanFolder(
+                FolderPath,
+                FilterText,
+                IncludeSubfolders,
+                IncludeDirectories);
+        }
 
         _entries = scan.Entries;
         _allExistingByDir = scan.AllExistingNamesByDirectory;
@@ -1235,6 +1259,7 @@ public sealed class MainViewModel : ViewModelBase
 
     private void ClearFiles()
     {
+        _explicitDroppedPaths = null;
         _entries.Clear();
         _allExistingByDir.Clear();
         _lastSortColumn = null;
@@ -1243,6 +1268,8 @@ public sealed class MainViewModel : ViewModelBase
         SelectedRow = null;
         RulerSelectionInfo = "Dica: clique ou arraste caracteres na régua para preencher posições automaticamente.";
 
+        OnPropertyChanged(nameof(ShowSubfolderColumn));
+        ReloadFolderCommand.RaiseCanExecuteChanged();
         SelectAllCommand.RaiseCanExecuteChanged();
         UnselectAllCommand.RaiseCanExecuteChanged();
         ClearFilesCommand.RaiseCanExecuteChanged();
@@ -1277,6 +1304,8 @@ public sealed class MainViewModel : ViewModelBase
 
         SelectedRow = toSelect ?? Rows.FirstOrDefault();
 
+        OnPropertyChanged(nameof(ShowSubfolderColumn));
+        ReloadFolderCommand.RaiseCanExecuteChanged();
         SelectAllCommand.RaiseCanExecuteChanged();
         UnselectAllCommand.RaiseCanExecuteChanged();
         ClearFilesCommand.RaiseCanExecuteChanged();

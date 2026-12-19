@@ -91,47 +91,73 @@ public static class FolderScannerService
         return result;
     }
 
-    public static FolderScanResult ScanExplicitPaths(IEnumerable<string> paths, bool readExif = true)
+    public static FolderScanResult ScanExplicitPaths(
+        IEnumerable<string> paths,
+        string filterPattern = "*",
+        bool includeSubfolders = false,
+        bool includeDirectories = false,
+        bool readExif = true)
     {
         var result = new FolderScanResult();
         var seenDirs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var seenEntries = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var matchers = BuildFilterRegexes(filterPattern);
 
         foreach (string rawPath in paths)
         {
             if (string.IsNullOrWhiteSpace(rawPath))
                 continue;
 
-            string fullPath = Path.GetFullPath(rawPath);
+            string fullPath = Path.GetFullPath(rawPath).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
             string? parentDir = Path.GetDirectoryName(fullPath);
             if (string.IsNullOrEmpty(parentDir))
                 continue;
 
-            if (seenDirs.Add(parentDir))
-            {
-                var existing = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                try
-                {
-                    foreach (var name in Directory.EnumerateFileSystemEntries(parentDir).Select(Path.GetFileName))
-                    {
-                        if (!string.IsNullOrEmpty(name))
-                            existing.Add(name);
-                    }
-                }
-                catch { }
-                result.AllExistingNamesByDirectory[parentDir] = existing;
-            }
-
             if (File.Exists(fullPath))
             {
+                RegisterExistingNames(parentDir, seenDirs, result.AllExistingNamesByDirectory);
                 var fi = new FileInfo(fullPath);
-                if ((fi.Attributes & (FileAttributes.Hidden | FileAttributes.System)) == 0)
+                if ((fi.Attributes & (FileAttributes.Hidden | FileAttributes.System)) == 0 &&
+                    seenEntries.Add(fi.FullName))
+                {
                     result.Entries.Add(CreateEntry(fi, parentDir, isDirectory: false, readExif: readExif));
+                }
             }
             else if (Directory.Exists(fullPath))
             {
                 var di = new DirectoryInfo(fullPath);
-                if ((di.Attributes & (FileAttributes.Hidden | FileAttributes.System)) == 0)
-                    result.Entries.Add(CreateEntry(di, parentDir, isDirectory: true, readExif: false));
+                if ((di.Attributes & (FileAttributes.Hidden | FileAttributes.System)) != 0)
+                    continue;
+
+                if (includeDirectories)
+                {
+                    // Modo "Pastas" marcado: lista as próprias pastas arrastadas para renomear seus nomes
+                    RegisterExistingNames(parentDir, seenDirs, result.AllExistingNamesByDirectory);
+                    if (seenEntries.Add(di.FullName))
+                    {
+                        result.Entries.Add(CreateEntry(di, parentDir, isDirectory: true, readExif: false));
+                    }
+                }
+                else
+                {
+                    // Modo padrão ("Pastas" desmarcado): varre os arquivos internos de cada pasta arrastada
+                    var subScan = ScanFolder(fullPath, filterPattern, includeSubfolders, includeDirectories: false, readExif: readExif);
+
+                    foreach (var kv in subScan.AllExistingNamesByDirectory)
+                        result.AllExistingNamesByDirectory[kv.Key] = kv.Value;
+
+                    string folderLabel = di.Name;
+                    foreach (var entry in subScan.Entries)
+                    {
+                        if (!seenEntries.Add(entry.FullPath))
+                            continue;
+
+                        entry.RelativeSubfolder = string.IsNullOrEmpty(entry.RelativeSubfolder)
+                            ? folderLabel
+                            : Path.Combine(folderLabel, entry.RelativeSubfolder);
+                        result.Entries.Add(entry);
+                    }
+                }
             }
         }
 
@@ -142,6 +168,28 @@ public static class FolderScannerService
         });
 
         return result;
+    }
+
+    private static void RegisterExistingNames(
+        string directory,
+        HashSet<string> seenDirs,
+        Dictionary<string, HashSet<string>> targetMap)
+    {
+        if (!seenDirs.Add(directory))
+            return;
+
+        var existing = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        try
+        {
+            foreach (var name in Directory.EnumerateFileSystemEntries(directory).Select(Path.GetFileName))
+            {
+                if (!string.IsNullOrEmpty(name))
+                    existing.Add(name);
+            }
+        }
+        catch { }
+
+        targetMap[directory] = existing;
     }
 
     private static FileEntry CreateEntry(FileSystemInfo info, string rootFolder, bool isDirectory, bool readExif)

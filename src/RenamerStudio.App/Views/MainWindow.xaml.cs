@@ -23,7 +23,7 @@ public sealed partial class MainWindow : Window
         WireDialogs();
         _vm.PropertyChanged += (_, args) =>
         {
-            if (args.PropertyName == nameof(MainViewModel.IncludeSubfolders))
+            if (args.PropertyName is nameof(MainViewModel.IncludeSubfolders) or nameof(MainViewModel.ShowSubfolderColumn))
                 UpdateSubfolderColumnVisibility();
         };
 
@@ -36,7 +36,7 @@ public sealed partial class MainWindow : Window
 
     private void UpdateSubfolderColumnVisibility()
     {
-        SubfolderColumn.Visibility = _vm.IncludeSubfolders ? Visibility.Visible : Visibility.Collapsed;
+        SubfolderColumn.Visibility = _vm.ShowSubfolderColumn ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void WireDialogs()

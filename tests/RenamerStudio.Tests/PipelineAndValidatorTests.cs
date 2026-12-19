@@ -139,4 +139,54 @@ public sealed class PipelineAndValidatorTests
             ],
             names);
     }
+
+    [Fact]
+    public void ScanExplicitPaths_MultipleFolders_LoadsInnerFilesByDefaultOrFoldersWhenEnabled()
+    {
+        string tempRoot = Path.Combine(Path.GetTempPath(), "RenamerMultiDrop_" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            string dirA = Path.Combine(tempRoot, "LivroA");
+            string dirB = Path.Combine(tempRoot, "LivroB");
+            Directory.CreateDirectory(dirA);
+            Directory.CreateDirectory(dirB);
+
+            File.WriteAllText(Path.Combine(dirA, "cap2.pdf"), "a2");
+            File.WriteAllText(Path.Combine(dirA, "cap10.pdf"), "a10");
+            File.WriteAllText(Path.Combine(dirA, "notas.txt"), "txt");
+            File.WriteAllText(Path.Combine(dirB, "cap1.pdf"), "b1");
+
+            // Opção A (padrão: Pastas desmarcado) -> varre arquivos internos de cada pasta arrastada
+            var scanFiles = RenamerStudio.Core.Services.FolderScannerService.ScanExplicitPaths(
+                [dirA, dirB],
+                filterPattern: "*.pdf",
+                includeSubfolders: false,
+                includeDirectories: false,
+                readExif: false);
+
+            Assert.Equal(3, scanFiles.Entries.Count);
+            Assert.All(scanFiles.Entries, e => Assert.False(e.IsDirectory));
+            Assert.Equal("LivroA", scanFiles.Entries[0].RelativeSubfolder);
+            Assert.Equal("cap2.pdf", scanFiles.Entries[0].OriginalName);
+            Assert.Equal("cap10.pdf", scanFiles.Entries[1].OriginalName);
+            Assert.Equal("LivroB", scanFiles.Entries[2].RelativeSubfolder);
+            Assert.Equal("cap1.pdf", scanFiles.Entries[2].OriginalName);
+
+            // Quando Pastas está marcado -> lista as próprias pastas para renomeá-las
+            var scanDirs = RenamerStudio.Core.Services.FolderScannerService.ScanExplicitPaths(
+                [dirA, dirB],
+                filterPattern: "*",
+                includeSubfolders: false,
+                includeDirectories: true,
+                readExif: false);
+
+            Assert.Equal(2, scanDirs.Entries.Count);
+            Assert.All(scanDirs.Entries, e => Assert.True(e.IsDirectory));
+            Assert.Equal(["LivroA", "LivroB"], scanDirs.Entries.Select(e => e.OriginalName).ToArray());
+        }
+        finally
+        {
+            try { if (Directory.Exists(tempRoot)) Directory.Delete(tempRoot, true); } catch { }
+        }
+    }
 }
