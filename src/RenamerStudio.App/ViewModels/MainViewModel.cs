@@ -67,6 +67,7 @@ public sealed class MainViewModel : ViewModelBase
         UnselectAllCommand = new RelayCommand(() => SetAllIncluded(false), () => Rows.Count > 0);
         MoveFileUpCommand = new RelayCommand(MoveFileUp, () => SelectedRow is not null && Rows.IndexOf(SelectedRow) > 0);
         MoveFileDownCommand = new RelayCommand(MoveFileDown, () => SelectedRow is not null && Rows.IndexOf(SelectedRow) >= 0 && Rows.IndexOf(SelectedRow) < Rows.Count - 1);
+        ClearFilesCommand = new RelayCommand(ClearFiles, () => Rows.Count > 0 || !string.IsNullOrWhiteSpace(FolderPath));
 
         ExportCsvCommand = new RelayCommand(ExportCsv, () => Rows.Count > 0);
         RenameCommand = new RelayCommand(ExecuteRename, () => CanRename);
@@ -114,6 +115,7 @@ public sealed class MainViewModel : ViewModelBase
     public RelayCommand UnselectAllCommand { get; }
     public RelayCommand MoveFileUpCommand { get; }
     public RelayCommand MoveFileDownCommand { get; }
+    public RelayCommand ClearFilesCommand { get; }
     public RelayCommand ExportCsvCommand { get; }
     public RelayCommand RenameCommand { get; }
     public RelayCommand UndoLastCommand { get; }
@@ -132,6 +134,7 @@ public sealed class MainViewModel : ViewModelBase
             {
                 ReloadFolderCommand.RaiseCanExecuteChanged();
                 OpenInExplorerCommand.RaiseCanExecuteChanged();
+                ClearFilesCommand.RaiseCanExecuteChanged();
             }
         }
     }
@@ -1230,6 +1233,27 @@ public sealed class MainViewModel : ViewModelBase
         if (idx >= 0 && idx < Rows.Count - 1) MoveFileRow(idx, idx + 1);
     }
 
+    private void ClearFiles()
+    {
+        _entries.Clear();
+        _allExistingByDir.Clear();
+        _lastSortColumn = null;
+        FolderPath = string.Empty;
+        Rows.Clear();
+        SelectedRow = null;
+        RulerSelectionInfo = "Dica: clique ou arraste caracteres na régua para preencher posições automaticamente.";
+
+        SelectAllCommand.RaiseCanExecuteChanged();
+        UnselectAllCommand.RaiseCanExecuteChanged();
+        ClearFilesCommand.RaiseCanExecuteChanged();
+        ExportCsvCommand.RaiseCanExecuteChanged();
+        MoveFileUpCommand.RaiseCanExecuteChanged();
+        MoveFileDownCommand.RaiseCanExecuteChanged();
+
+        UpdateRuler();
+        UpdateStatusBar();
+    }
+
     private void RebuildRowsFromEntries(FileEntry? selectEntry = null)
     {
         string? prevSelectedPath = selectEntry?.FullPath ?? SelectedRow?.Entry.FullPath;
@@ -1255,6 +1279,7 @@ public sealed class MainViewModel : ViewModelBase
 
         SelectAllCommand.RaiseCanExecuteChanged();
         UnselectAllCommand.RaiseCanExecuteChanged();
+        ClearFilesCommand.RaiseCanExecuteChanged();
         ExportCsvCommand.RaiseCanExecuteChanged();
         MoveFileUpCommand.RaiseCanExecuteChanged();
         MoveFileDownCommand.RaiseCanExecuteChanged();

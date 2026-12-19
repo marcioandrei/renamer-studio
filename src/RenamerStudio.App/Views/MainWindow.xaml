@@ -515,7 +515,8 @@
                                     <Button Content="Marcar todos" Style="{StaticResource CompactButtonStyle}" Command="{Binding SelectAllCommand}" Margin="0,0,6,0" />
                                     <Button Content="Desmarcar todos" Style="{StaticResource CompactButtonStyle}" Command="{Binding UnselectAllCommand}" Margin="0,0,10,0" />
                                     <Button Content="▲" Style="{StaticResource CompactButtonStyle}" Command="{Binding MoveFileUpCommand}" Width="30" Margin="0,0,4,0" ToolTip="Mover item selecionado para cima (altera ordem da numeração)" />
-                                    <Button Content="▼" Style="{StaticResource CompactButtonStyle}" Command="{Binding MoveFileDownCommand}" Width="30" ToolTip="Mover item selecionado para baixo (altera ordem da numeração)" />
+                                    <Button Content="▼" Style="{StaticResource CompactButtonStyle}" Command="{Binding MoveFileDownCommand}" Width="30" Margin="0,0,10,0" ToolTip="Mover item selecionado para baixo (altera ordem da numeração)" />
+                                    <Button Content="Limpar lista" Style="{StaticResource CompactButtonStyle}" Command="{Binding ClearFilesCommand}" ToolTip="Limpa a lista da janela (não apaga nenhum arquivo do computador)" />
                                 </StackPanel>
 
                                 <TextBlock Text="Arraste pastas ou arquivos para esta janela"
