@@ -20,7 +20,7 @@ O **Renamer-Studio v2.0.0** marca a nova geração do *Renomeador de Arquivos em
 - **Trocar texto + Regex *(novo)*:** substituição simples ou com **Expressões Regulares (.NET)**, grupos de captura (`$1`, `$2`…) e validação de sintaxe em tempo real.
 - **Inserir:** adiciona texto no início, no fim, após uma posição ou antes dos últimos *N* caracteres.
 - **Espaços:** remover todos, substituir por caractere, inserir ou remover espaço em posição específica com segurança.
-- **Numeração:** sequencial configurável com exemplo ao vivo, seguindo ordenação por coluna ou **ordem manual (`▲`/`▼`)** *(novo)*.
+- **Numeração:** sequencial configurável com exemplo ao vivo, seguindo ordenação numérica natural (`cap1`, `cap2`, …, `cap10`), ordenação por coluna ou **ordem manual (`▲`/`▼`)** *(novo)*.
 - **Maiúsculas / Minúsculas *(novo)*:** `MAIÚSCULAS`, `minúsculas`, estilo frase, todas as palavras e **Título Inteligente PT-BR** (mantém preposições/artigos como *de, da, do, em, para* em minúsculas).
 - **Limpeza *(novo)*:** remove acentos/cedilha, limpa sufixos de cópia (` - Cópia`, ` (1)`, ` - Copy`), colapsa espaços/separadores repetidos e remove espaços nas pontas.
 - **Datas / EXIF *(novo)*:** insere data de modificação, criação, data atual ou **data real de captura EXIF** (JPEG/TIFF) com fallback configurável.
@@ -31,7 +31,7 @@ O **Renamer-Studio v2.0.0** marca a nova geração do *Renomeador de Arquivos em
 - **Régua de posições interativa:** alterna entre *Nome original*, *Após todas as regras* e *Até a regra selecionada*, permitindo **clicar e arrastar** sobre os caracteres para preencher as posições automaticamente.
 - **Edição por duplo clique** e **checkbox liga/desliga** individual em cada regra da lista.
 - **Prévia com *diff* colorido** destacando exatamente os trechos adicionados ou alterados.
-- **Arrastar e soltar (Drag & Drop)** de pastas ou arquivos individuais, histórico de **pastas recentes** e botão para abrir a pasta no Explorer.
+- **Arrastar e soltar (Drag & Drop)** de pastas ou arquivos individuais, histórico de **pastas recentes**, botão **Limpar lista** e botão para abrir a pasta no Explorer.
 - **Subpastas e Pastas:** suporte opcional para renomeação recursiva em subpastas e renomeação dos nomes das próprias pastas.
 - **Compatibilidade retroativa:** importa automaticamente conjuntos `.regras` em **XML gerados na v1.2**, além do novo formato JSON.
 
@@ -66,8 +66,8 @@ Ambas as versões do executável possuem **exatamente as mesmas funcionalidades*
 ## Verificação de Integridade (SHA-256)
 
 ```text
-0D7A523E1A6182B8669AF3A23CD34777789969B8ED9D8287F0C213F80FE4D353  RenamerStudio-v2.0.0-win-x64-standalone.exe
-712116E0DEB7C367C8DA512FE837A46A56391148D0EB4A16ABADA73069714AF5  RenamerStudio-v2.0.0-win-x64-lightweight.exe
+0650E1190E7636B380E677A76847439253E6ADEB7FB78EDA8F4088A8904DB10E  RenamerStudio-v2.0.0-win-x64-standalone.exe
+E541F1F77F1A0CBE9A4C24AC6FACB0949D01AB69716117015DFE0235AC8A3D98  RenamerStudio-v2.0.0-win-x64-lightweight.exe
 F69C5E07EDCCA437B350DCEC7E3D96473ED65F77579C347F72D069E7F771B548  Manual_RenamerStudio_v2.0.0.pdf
 ```
 
@@ -75,7 +75,7 @@ F69C5E07EDCCA437B350DCEC7E3D96473ED65F77579C347F72D069E7F771B548  Manual_Renamer
 
 ## Qualidade e Testes
 
-- **53 testes automatizados (xUnit)** aprovados (0 falhas, 0 avisos) cobrindo todas as 9 regras, contagem a partir do fim, validação de conflitos/nomes reservados, leitura EXIF, presets JSON/XML v1.2, rollback real em disco, histórico persistente e exportação CSV.
+- **54 testes automatizados (xUnit)** aprovados (0 falhas, 0 avisos) cobrindo todas as 9 regras, ordenação numérica natural, contagem a partir do fim, validação de conflitos/nomes reservados, leitura EXIF, presets JSON/XML v1.2, rollback real em disco, histórico persistente e exportação CSV.
 
 ---
 

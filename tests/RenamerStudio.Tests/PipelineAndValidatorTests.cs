@@ -112,4 +112,31 @@ public sealed class PipelineAndValidatorTests
         Assert.Equal(new DiffSegment("Viagem2026_", DiffKind.Added), segments[0]);
         Assert.Equal(new DiffSegment("Praia.jpg", DiffKind.Unchanged), segments[1]);
     }
+
+    [Fact]
+    public void NaturalStringComparer_SortsChaptersNumericallyLikeExplorer()
+    {
+        var names = new List<string>
+        {
+            "2024_Irizarry_cap10-174-209.pdf",
+            "2024_Irizarry_cap2-031-062.pdf",
+            "2024_Irizarry_cap20-325-336.pdf",
+            "2024_Irizarry_capa.pdf",
+            "2024_Irizarry_cap1-023-030.pdf",
+            "2024_Irizarry_cap9-145-173.pdf"
+        };
+
+        names.Sort(RenamerStudio.Core.Services.NaturalStringComparer.Instance);
+
+        Assert.Equal(
+            [
+                "2024_Irizarry_cap1-023-030.pdf",
+                "2024_Irizarry_cap2-031-062.pdf",
+                "2024_Irizarry_cap9-145-173.pdf",
+                "2024_Irizarry_cap10-174-209.pdf",
+                "2024_Irizarry_cap20-325-336.pdf",
+                "2024_Irizarry_capa.pdf"
+            ],
+            names);
+    }
 }

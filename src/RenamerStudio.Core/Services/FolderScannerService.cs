@@ -81,11 +81,11 @@ public static class FolderScannerService
             }
         }
 
-        // Ordenação padrão: Subpasta -> Nome original (ordem natural / alfabética)
+        // Ordenação padrão: Subpasta -> Nome original (ordem numérica natural, estilo Windows Explorer)
         result.Entries.Sort((a, b) =>
         {
-            int c = StringComparer.CurrentCultureIgnoreCase.Compare(a.RelativeSubfolder, b.RelativeSubfolder);
-            return c != 0 ? c : StringComparer.CurrentCultureIgnoreCase.Compare(a.OriginalName, b.OriginalName);
+            int c = NaturalStringComparer.Instance.Compare(a.RelativeSubfolder, b.RelativeSubfolder);
+            return c != 0 ? c : NaturalStringComparer.Instance.Compare(a.OriginalName, b.OriginalName);
         });
 
         return result;
@@ -134,6 +134,12 @@ public static class FolderScannerService
                     result.Entries.Add(CreateEntry(di, parentDir, isDirectory: true, readExif: false));
             }
         }
+
+        result.Entries.Sort((a, b) =>
+        {
+            int c = NaturalStringComparer.Instance.Compare(a.RelativeSubfolder, b.RelativeSubfolder);
+            return c != 0 ? c : NaturalStringComparer.Instance.Compare(a.OriginalName, b.OriginalName);
+        });
 
         return result;
     }

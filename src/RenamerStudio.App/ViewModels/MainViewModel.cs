@@ -657,16 +657,16 @@ public sealed class MainViewModel : ViewModelBase
 
         Comparison<FileEntry> cmp = columnKey switch
         {
-            "OriginalName" => (a, b) => StringComparer.CurrentCultureIgnoreCase.Compare(a.OriginalName, b.OriginalName),
+            "OriginalName" => (a, b) => NaturalStringComparer.Instance.Compare(a.OriginalName, b.OriginalName),
             "ModifiedDate" => (a, b) => DateTime.Compare(a.LastWriteTime, b.LastWriteTime),
             "ExifDate" => (a, b) => DateTime.Compare(a.ExifDateTaken ?? a.LastWriteTime, b.ExifDateTaken ?? b.LastWriteTime),
             "SizeBytes" => (a, b) => a.SizeBytes.CompareTo(b.SizeBytes),
             "RelativeSubfolder" => (a, b) =>
             {
-                int c = StringComparer.CurrentCultureIgnoreCase.Compare(a.RelativeSubfolder, b.RelativeSubfolder);
-                return c != 0 ? c : StringComparer.CurrentCultureIgnoreCase.Compare(a.OriginalName, b.OriginalName);
+                int c = NaturalStringComparer.Instance.Compare(a.RelativeSubfolder, b.RelativeSubfolder);
+                return c != 0 ? c : NaturalStringComparer.Instance.Compare(a.OriginalName, b.OriginalName);
             },
-            _ => (a, b) => StringComparer.CurrentCultureIgnoreCase.Compare(a.OriginalName, b.OriginalName)
+            _ => (a, b) => NaturalStringComparer.Instance.Compare(a.OriginalName, b.OriginalName)
         };
 
         _entries.Sort((a, b) => _sortAscending ? cmp(a, b) : cmp(b, a));
