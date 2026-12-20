@@ -145,6 +145,48 @@ public sealed class RulesTests
         Assert.Equal("Aula_02 - Conceitos.mp4", preview[2].ProposedName);
     }
 
+    [Fact]
+    public void NumberingRule_ResetsPerFolderWhenEnabledAndContinuesWhenDisabled()
+    {
+        var entries = new[]
+        {
+            new FileEntry { FullPath = @"C:\Livros\Boone\a.pdf", DirectoryPath = @"C:\Livros\Boone", OriginalName = "a.pdf", IsIncluded = true },
+            new FileEntry { FullPath = @"C:\Livros\Boone\ignorar.pdf", DirectoryPath = @"C:\Livros\Boone", OriginalName = "ignorar.pdf", IsIncluded = false },
+            new FileEntry { FullPath = @"C:\Livros\Boone\b.pdf", DirectoryPath = @"C:\Livros\Boone", OriginalName = "b.pdf", IsIncluded = true },
+            new FileEntry { FullPath = @"C:\Livros\Irizarry\c.pdf", DirectoryPath = @"C:\Livros\Irizarry", OriginalName = "c.pdf", IsIncluded = true },
+            new FileEntry { FullPath = @"C:\Livros\Irizarry\d.pdf", DirectoryPath = @"C:\Livros\Irizarry", OriginalName = "d.pdf", IsIncluded = true }
+        };
+
+        // Padrão: ResetPerFolder = true (reinicia em cada pasta a partir de StartNumber = 0)
+        var resetRule = new NumberingRule
+        {
+            StartNumber = 0,
+            Step = 1,
+            Digits = 2,
+            Prefix = "_cap",
+            Suffix = "",
+            PositionMode = InsertPositionMode.End,
+            ResetPerFolder = true
+        };
+
+        var perFolder = RenamePipeline.BuildPreview(entries, [resetRule], protectExtension: true);
+        Assert.Equal("a_cap00.pdf", perFolder[0].ProposedName);
+        Assert.Equal("ignorar.pdf", perFolder[1].ProposedName);
+        Assert.Equal("b_cap01.pdf", perFolder[2].ProposedName);
+        Assert.Equal("c_cap00.pdf", perFolder[3].ProposedName);
+        Assert.Equal("d_cap01.pdf", perFolder[4].ProposedName);
+
+        // Quando desmarcado: contagem contínua global entre pastas
+        var globalRule = (NumberingRule)resetRule.Clone();
+        globalRule.ResetPerFolder = false;
+
+        var global = RenamePipeline.BuildPreview(entries, [globalRule], protectExtension: true);
+        Assert.Equal("a_cap00.pdf", global[0].ProposedName);
+        Assert.Equal("b_cap01.pdf", global[2].ProposedName);
+        Assert.Equal("c_cap02.pdf", global[3].ProposedName);
+        Assert.Equal("d_cap03.pdf", global[4].ProposedName);
+    }
+
     [Theory]
     [InlineData("ata da reunião de março.pdf", CaseMode.Upper, "ATA DA REUNIÃO DE MARÇO.pdf")]
     [InlineData("ATA DA REUNIÃO.pdf", CaseMode.Lower, "ata da reunião.pdf")]

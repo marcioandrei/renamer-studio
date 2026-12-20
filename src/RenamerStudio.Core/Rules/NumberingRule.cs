@@ -12,6 +12,7 @@ public sealed class NumberingRule : RenameRule
     public InsertPositionMode PositionMode { get; set; } = InsertPositionMode.Start;
     public int Position { get; set; } = 1;
     public bool CountFromEnd { get; set; }
+    public bool ResetPerFolder { get; set; } = true;
 
     public override string RuleTypeKey => "numbering";
 
@@ -21,7 +22,8 @@ public sealed class NumberingRule : RenameRule
         {
             string s1 = FormatToken(0);
             string s2 = FormatToken(1);
-            return $"Numerar \"{s1}\", \"{s2}\", ... {DescribePosition(PositionMode, Position, CountFromEnd)}";
+            string scope = ResetPerFolder ? " (por pasta)" : string.Empty;
+            return $"Numerar \"{s1}\", \"{s2}\", ... {DescribePosition(PositionMode, Position, CountFromEnd)}{scope}";
         }
     }
 
@@ -54,7 +56,8 @@ public sealed class NumberingRule : RenameRule
 
     public override string Apply(string target, RuleContext context)
     {
-        string token = FormatToken(context.SequenceIndex);
+        int seqIndex = ResetPerFolder ? context.FolderSequenceIndex : context.SequenceIndex;
+        string token = FormatToken(seqIndex);
         return InsertAtPosition(target, token, PositionMode, Position, CountFromEnd);
     }
 
@@ -69,6 +72,7 @@ public sealed class NumberingRule : RenameRule
         Suffix = Suffix,
         PositionMode = PositionMode,
         Position = Position,
-        CountFromEnd = CountFromEnd
+        CountFromEnd = CountFromEnd,
+        ResetPerFolder = ResetPerFolder
     };
 }

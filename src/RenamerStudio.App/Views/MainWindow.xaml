@@ -294,7 +294,9 @@
                                         <RadioButton GroupName="NumPos" Content="{Binding NumPositionOptionLabel}" IsChecked="{Binding NumAtPosition}" Margin="0,0,6,0" />
                                         <TextBox Width="52" Text="{Binding NumPosition, UpdateSourceTrigger=PropertyChanged}" GotFocus="OnNumPosFocus" PreviewTextInput="OnIntegerPreviewTextInput" />
                                     </StackPanel>
-                                    <CheckBox Content="Contar posições a partir do fim do nome" IsChecked="{Binding NumCountFromEnd}" />
+                                    <CheckBox Content="Contar posições a partir do fim do nome" IsChecked="{Binding NumCountFromEnd}" Margin="0,0,0,5" />
+                                    <CheckBox Content="Reiniciar numeração em cada pasta" IsChecked="{Binding NumResetPerFolder}"
+                                              ToolTip="Quando marcado, a contagem recomeça do valor inicial em cada pasta/subpasta" />
                                 </StackPanel>
                             </TabItem>
 

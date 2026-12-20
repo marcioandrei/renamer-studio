@@ -16,10 +16,11 @@ public sealed class RenamePipeline
         bool protectExtension,
         int sequenceIndex,
         DateTime referenceNow,
-        int? maxRulesToApply = null)
+        int? maxRulesToApply = null,
+        int? folderSequenceIndex = null)
     {
         var (baseName, extension) = FileEntry.SplitName(entry.OriginalName, entry.IsDirectory);
-        var context = new RuleContext(entry, sequenceIndex, referenceNow);
+        var context = new RuleContext(entry, sequenceIndex, referenceNow, folderSequenceIndex ?? sequenceIndex);
 
         int limit = maxRulesToApply.HasValue
             ? Math.Clamp(maxRulesToApply.Value, 0, rules.Count)
@@ -49,6 +50,7 @@ public sealed class RenamePipeline
         DateTime now = referenceNow ?? DateTime.Now;
         var results = new List<PreviewItem>(entries.Count);
         int sequenceIndex = 0;
+        var folderCounters = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var entry in entries)
         {
@@ -64,7 +66,16 @@ public sealed class RenamePipeline
                 continue;
             }
 
-            var (proposedName, _) = ApplyToEntry(entry, rules, protectExtension, sequenceIndex, now);
+            folderCounters.TryGetValue(entry.DirectoryPath, out int folderSeqIndex);
+            folderCounters[entry.DirectoryPath] = folderSeqIndex + 1;
+
+            var (proposedName, _) = ApplyToEntry(
+                entry,
+                rules,
+                protectExtension,
+                sequenceIndex,
+                now,
+                folderSequenceIndex: folderSeqIndex);
             sequenceIndex++;
 
             var item = new PreviewItem

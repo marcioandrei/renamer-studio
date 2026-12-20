@@ -411,6 +411,9 @@ public sealed class MainViewModel : ViewModelBase
         }
     }
 
+    private bool _numResetPerFolder = true;
+    public bool NumResetPerFolder { get => _numResetPerFolder; set => SetProperty(ref _numResetPerFolder, value); }
+
     public string NumPositionOptionLabel => NumCountFromEnd ? "Antes dos últimos:" : "Após o nº:";
 
     private string _numSamplePreview = string.Empty;
@@ -891,7 +894,8 @@ public sealed class MainViewModel : ViewModelBase
                 Suffix = NumSuffix,
                 PositionMode = NumAtStart ? InsertPositionMode.Start : NumAtEnd ? InsertPositionMode.End : InsertPositionMode.AtPosition,
                 Position = NumPosition,
-                CountFromEnd = NumCountFromEnd
+                CountFromEnd = NumCountFromEnd,
+                ResetPerFolder = NumResetPerFolder
             },
             5 => new CaseRule
             {
@@ -995,6 +999,7 @@ public sealed class MainViewModel : ViewModelBase
                 NumAtPosition = n.PositionMode == InsertPositionMode.AtPosition;
                 NumPosition = n.Position;
                 NumCountFromEnd = n.CountFromEnd;
+                NumResetPerFolder = n.ResetPerFolder;
                 break;
 
             case CaseRule c:
@@ -1356,24 +1361,30 @@ public sealed class MainViewModel : ViewModelBase
             return;
         }
 
-        // Calcula índice sequencial real do item selecionado
+        // Calcula índices sequenciais reais (global e dentro da própria pasta) do item selecionado
         int seqIdx = 0;
+        int folderSeqIdx = 0;
         for (int i = 0; i < Rows.Count; i++)
         {
             if (Rows[i] == SelectedRow) break;
-            if (Rows[i].IsIncluded) seqIdx++;
+            if (Rows[i].IsIncluded)
+            {
+                seqIdx++;
+                if (string.Equals(Rows[i].Entry.DirectoryPath, entry.DirectoryPath, StringComparison.OrdinalIgnoreCase))
+                    folderSeqIdx++;
+            }
         }
 
         if (RulerModeIndex == 2 && SelectedRule is not null)
         {
             int upTo = Rules.IndexOf(SelectedRule) + 1;
-            var (_, rulerTarget) = RenamePipeline.ApplyToEntry(entry, rules, ProtectExtension, seqIdx, DateTime.Now, upTo);
+            var (_, rulerTarget) = RenamePipeline.ApplyToEntry(entry, rules, ProtectExtension, seqIdx, DateTime.Now, upTo, folderSeqIdx);
             RulerText = rulerTarget;
             RulerHeaderText = $"Régua de posições — após a regra #{upTo} ({extNote})";
         }
         else
         {
-            var (_, rulerTarget) = RenamePipeline.ApplyToEntry(entry, rules, ProtectExtension, seqIdx, DateTime.Now);
+            var (_, rulerTarget) = RenamePipeline.ApplyToEntry(entry, rules, ProtectExtension, seqIdx, DateTime.Now, folderSequenceIndex: folderSeqIdx);
             RulerText = rulerTarget;
             RulerHeaderText = $"Régua de posições — após todas as regras ativas ({extNote})";
         }

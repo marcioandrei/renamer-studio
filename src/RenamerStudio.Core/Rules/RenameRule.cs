@@ -15,7 +15,8 @@ public enum InsertPositionMode
 public sealed record RuleContext(
     FileEntry Entry,
     int SequenceIndex,
-    DateTime ReferenceNow);
+    DateTime ReferenceNow,
+    int FolderSequenceIndex = 0);
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
 [JsonDerivedType(typeof(PositionRule), "position")]
