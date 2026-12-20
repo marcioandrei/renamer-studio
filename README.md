@@ -17,7 +17,7 @@ O **Renamer-Studio** é a evolução em **C# / .NET 9 / WPF** do *Renomeador de 
   2. **Trocar texto:** substitui ocorrências com opção de diferenciar maiúsculas/minúsculas e **Expressões Regulares (Regex)** com validação em tempo real.
   3. **Inserir:** adiciona texto no início, no fim, após uma posição ou antes dos últimos *N* caracteres.
   4. **Espaços:** remover todos, substituir por caractere, inserir ou remover espaço em posição específica (só apaga se for espaço).
-  5. **Numeração:** sequencial configurável (início, passo, zeros à esquerda, prefixo/sufixo, posição e exemplo ao vivo), seguindo a ordem da lista e ignorando itens desmarcados.
+  5. **Numeração:** sequencial configurável (início, passo, zeros à esquerda, prefixo/sufixo, posição, exemplo ao vivo e **reinício automático da contagem em cada pasta** por padrão), seguindo a ordem da lista e ignorando itens desmarcados.
   6. **Maiúsculas / Minúsculas:** `MAIÚSCULAS`, `minúsculas`, estilo frase, todas as palavras e **Título Inteligente PT-BR** (mantém preposições/artigos como *de, da, do, em, para* em minúsculas).
   7. **Limpeza:** remove acentos/diacríticos, limpa sufixos do Windows (` - Cópia`, ` (1)`, ` - Copy`), reduz espaços/separadores repetidos e remove espaços nas pontas.
   8. **Datas / EXIF:** insere data de modificação, criação, data atual ou **data EXIF de captura de fotos** (JPEG/TIFF) com formato personalizável e fallback opcional.
@@ -57,7 +57,7 @@ renamer-studio/
 │   ├── RenamerStudio.Core/      # Motor de regras, validações, EXIF, 2-fases, presets, histórico e CSV
 │   └── RenamerStudio.App/       # Interface desktop WPF (.NET 9), temas Claro/Escuro e régua interativa
 ├── tests/
-│   └── RenamerStudio.Tests/     # Suíte automatizada xUnit (55 testes)
+│   └── RenamerStudio.Tests/     # Suíte automatizada xUnit (56 testes)
 ├── scripts/
 │   └── publish.ps1              # Gera executável distribuível (leve ou independente)
 ├── docs/

@@ -56,7 +56,7 @@ O projeto possui uma trajetória clara em **duas gerações principais** — e, 
 
 ### Evolução da v1.2 para o Renamer-Studio v2.0
 
-A primeira geração (*Renomeador de Arquivos em Lote v1.2*) foi construída em C# 5 com Windows Forms sobre o .NET Framework 4, priorizando simplicidade e um executável compacto (~23 KB). A segunda geração (**Renamer-Studio v2.0**) foi reescrita do zero em **C# 13 / .NET 9 / WPF**, com arquitetura modular, 55 testes automatizados e um conjunto amplo de novos recursos:
+A primeira geração (*Renomeador de Arquivos em Lote v1.2*) foi construída em C# 5 com Windows Forms sobre o .NET Framework 4, priorizando simplicidade e um executável compacto (~23 KB). A segunda geração (**Renamer-Studio v2.0**) foi reescrita do zero em **C# 13 / .NET 9 / WPF**, com arquitetura modular, 56 testes automatizados e um conjunto amplo de novos recursos:
 
 | Aspecto | v1.2 (RenomeadorLote) | v2.0 (Renamer-Studio) |
 |---|---|---|
@@ -211,6 +211,7 @@ Insere números sequenciais seguindo **exatamente a ordem exibida na tabela**. A
 
 - **Começar / Passo / Dígitos:** controla o valor inicial, o incremento e o preenchimento com zeros à esquerda (`3` dígitos transforma `7` em `007`).
 - **Antes / Depois:** textos que acompanham o número (ex.: `Aula_` antes e ` - ` depois), com **exemplo ao vivo**.
+- **Reiniciar numeração em cada pasta *(marcado por padrão)*:** quando você trabalha com várias pastas ou subpastas ao mesmo tempo, a contagem recomeça automaticamente do valor definido em **Começar** (ex.: `00`, `01`, `02`…) em cada pasta. Desmarque a opção caso prefira uma numeração contínua única entre todas as pastas.
 - **Controle da ordem:** os arquivos já são carregados em **ordem numérica natural** (estilo Windows Explorer: `cap1`, `cap2`, …, `cap9`, `cap10`, `cap20`). Clique no cabeçalho de **Nome original**, **Modificado em**, **EXIF** ou **Tamanho** para ordenar — ou use os botões **▲ / ▼** acima da tabela para ajustar manualmente a posição de qualquer item.
 
 ![Aba Numeração numerando videoaulas em ordem cronológica de gravação](imagens/07_numeracao.png)
@@ -362,6 +363,7 @@ O botão **Exportar CSV** gera uma planilha com as colunas `Incluir`, `Tipo`, `S
 | Tirar acentos e sufixos `" - Cópia"` / `"(1)"` | **Limpeza:** marcar *Remover acentos*, *Limpar sufixos de cópia* e *Espaços repetidos* |
 | Prefixar fotos pela data real em que foram tiradas | **Datas / EXIF:** origem *EXIF (foto)*, formato `yyyy-MM-dd`, depois `_`, início |
 | Padronizar `.JPEG` e `.JPG` para `.jpg` | **Extensão:** regra 1 trocar `.jpeg` → `.jpg`; regra 2 *minúsculas* |
+| Numerar arquivos de várias pastas recomeçando em cada pasta | Arraste as pastas → **Numeração:** mantenha *Reiniciar numeração em cada pasta* marcado (padrão) |
 | Padronizar arquivos de várias pastas selecionadas | Deixe **Pastas** desmarcado e **arraste as pastas** desejadas direto para a janela |
 | Padronizar arquivos em várias subpastas | Marque **Subpastas**, adicione as regras, confira a coluna *Subpasta* e renomeie |
 | Renomear nomes das próprias pastas | Marque **Pastas** e abra a pasta pai ou **arraste as pastas** diretamente para a janela |
